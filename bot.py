@@ -3794,11 +3794,49 @@ async def handle_country_selection(update: Update, context: ContextTypes.DEFAULT
                     keyboard = [[InlineKeyboardButton("🔙 Back", callback_data="cancel_user_proxy_request")]]
                 reply_markup = InlineKeyboardMarkup(keyboard)
                 
-                await query.edit_message_text(
-                    MESSAGES[language]['proxy_quantity'],
-                    reply_markup=reply_markup
-                )
-                return ENTER_PROXY_QUANTITY
+                # تحديد الكمية تلقائياً بناءً على نوع الطلب
+                proxy_type = context.user_data.get('proxy_type', 'socks')
+                quantity_type = context.user_data.get('quantity', '5')  # افتراضي 5
+                
+                # تحويل الكمية من string إلى int
+                if isinstance(quantity_type, str):
+                    try:
+                        context.user_data['quantity'] = int(quantity_type)
+                    except (ValueError, TypeError):
+                        context.user_data['quantity'] = 5  # افتراضي
+                else:
+                    context.user_data['quantity'] = quantity_type or 5
+                
+                # إنشاء الطلب مباشرة
+                try:
+                    order_id = await create_order_directly_from_callback(update, context, language)
+                    
+                    # إرسال رسالة تأكيد
+                    if language == 'ar':
+                        success_message = f"""✅ تم إرسال طلبك بنجاح!
+
+🆔 معرف الطلب: `{order_id}`
+⏰ سيتم مراجعة طلبك من قبل الإدارة وإرسال البيانات قريباً
+
+📞 للاستفسار: @Static_support"""
+                    else:
+                        success_message = f"""✅ Your order has been sent successfully!
+
+🆔 Order ID: `{order_id}`
+⏰ Your order will be reviewed by management and data sent soon
+
+📞 For inquiry: @Static_support"""
+                    
+                    await query.edit_message_text(success_message, parse_mode='Markdown')
+                    return ConversationHandler.END
+                    
+                except Exception as order_error:
+                    logger.error(f"Error creating order from callback: {order_error}")
+                    await query.edit_message_text(
+                        "❌ حدث خطأ في إنشاء الطلب. يرجى المحاولة مرة أخرى أو التواصل مع الدعم.",
+                        parse_mode='Markdown'
+                    )
+                    return ConversationHandler.END
         
         elif query.data.startswith("state_"):
             # معالجة اختيار الولاية
@@ -3826,11 +3864,49 @@ async def handle_country_selection(update: Update, context: ContextTypes.DEFAULT
                 keyboard = [[InlineKeyboardButton("🔙 Back", callback_data="cancel_user_proxy_request")]]
             reply_markup = InlineKeyboardMarkup(keyboard)
             
-            await query.edit_message_text(
-                MESSAGES[language]['proxy_quantity'],
-                reply_markup=reply_markup
-            )
-            return ENTER_PROXY_QUANTITY
+            # تحديد الكمية تلقائياً بناءً على نوع الطلب
+            proxy_type = context.user_data.get('proxy_type', 'socks')
+            quantity_type = context.user_data.get('quantity', '5')  # افتراضي 5
+            
+            # تحويل الكمية من string إلى int
+            if isinstance(quantity_type, str):
+                try:
+                    context.user_data['quantity'] = int(quantity_type)
+                except (ValueError, TypeError):
+                    context.user_data['quantity'] = 5  # افتراضي
+            else:
+                context.user_data['quantity'] = quantity_type or 5
+            
+            # إنشاء الطلب مباشرة
+            try:
+                order_id = await create_order_directly_from_callback(update, context, language)
+                
+                # إرسال رسالة تأكيد
+                if language == 'ar':
+                    success_message = f"""✅ تم إرسال طلبك بنجاح!
+
+🆔 معرف الطلب: `{order_id}`
+⏰ سيتم مراجعة طلبك من قبل الإدارة وإرسال البيانات قريباً
+
+📞 للاستفسار: @Static_support"""
+                else:
+                    success_message = f"""✅ Your order has been sent successfully!
+
+🆔 Order ID: `{order_id}`
+⏰ Your order will be reviewed by management and data sent soon
+
+📞 For inquiry: @Static_support"""
+                
+                await query.edit_message_text(success_message, parse_mode='Markdown')
+                return ConversationHandler.END
+                
+            except Exception as order_error:
+                logger.error(f"Error creating order from callback: {order_error}")
+                await query.edit_message_text(
+                    "❌ حدث خطأ في إنشاء الطلب. يرجى المحاولة مرة أخرى أو التواصل مع الدعم.",
+                    parse_mode='Markdown'
+                )
+                return ConversationHandler.END
         
     except Exception as e:
         logger.error(f"Error in show_payment_methods: {e}")
@@ -3881,12 +3957,49 @@ async def handle_payment_method_selection(update: Update, context: ContextTypes.
                 keyboard = [[InlineKeyboardButton("🔙 Back", callback_data="cancel_payment_proof")]]
             reply_markup = InlineKeyboardMarkup(keyboard)
             
-            await query.edit_message_text(
-                MESSAGES[language]['proxy_quantity'],
-                reply_markup=reply_markup
-            )
+            # تحديد الكمية تلقائياً بناءً على نوع الطلب
+            proxy_type = context.user_data.get('proxy_type', 'socks')
+            quantity_type = context.user_data.get('quantity', '5')  # افتراضي 5
             
-            return ENTER_PROXY_QUANTITY
+            # تحويل الكمية من string إلى int
+            if isinstance(quantity_type, str):
+                try:
+                    context.user_data['quantity'] = int(quantity_type)
+                except (ValueError, TypeError):
+                    context.user_data['quantity'] = 5  # افتراضي
+            else:
+                context.user_data['quantity'] = quantity_type or 5
+            
+            # إنشاء الطلب مباشرة
+            try:
+                order_id = await create_order_directly_from_callback(update, context, language)
+                
+                # إرسال رسالة تأكيد
+                if language == 'ar':
+                    success_message = f"""✅ تم إرسال طلبك بنجاح!
+
+🆔 معرف الطلب: `{order_id}`
+⏰ سيتم مراجعة طلبك من قبل الإدارة وإرسال البيانات قريباً
+
+📞 للاستفسار: @Static_support"""
+                else:
+                    success_message = f"""✅ Your order has been sent successfully!
+
+🆔 Order ID: `{order_id}`
+⏰ Your order will be reviewed by management and data sent soon
+
+📞 For inquiry: @Static_support"""
+                
+                await query.edit_message_text(success_message, parse_mode='Markdown')
+                return ConversationHandler.END
+                
+            except Exception as order_error:
+                logger.error(f"Error creating order from callback in payment method: {order_error}")
+                await query.edit_message_text(
+                    "❌ حدث خطأ في إنشاء الطلب. يرجى المحاولة مرة أخرى أو التواصل مع الدعم.",
+                    parse_mode='Markdown'
+                )
+                return ConversationHandler.END
         
     except Exception as e:
         logger.error(f"Error in handle_payment_method_selection for user {user_id}: {e}")
@@ -3904,6 +4017,53 @@ async def handle_payment_method_selection(update: Update, context: ContextTypes.
             logger.error(f"Failed to send error message in payment method selection: {recovery_error}")
         
         return ConversationHandler.END
+
+async def create_order_directly_from_callback(update: Update, context: ContextTypes.DEFAULT_TYPE, language: str) -> str:
+    """إنشاء الطلب مباشرة من callback query بدون طرق الدفع وإثبات الدفع"""
+    try:
+        user_id = update.effective_user.id if update.effective_user else update.callback_query.from_user.id
+        
+        # التحقق من وجود البيانات المطلوبة
+        if 'proxy_type' not in context.user_data:
+            raise ValueError("Proxy type not found")
+
+        # إنشاء معرف الطلب
+        order_id = generate_order_id()
+        
+        # جمع بيانات الطلب
+        proxy_type = context.user_data.get('proxy_type', 'socks')
+        quantity = context.user_data.get('quantity', 5)
+        selected_country = context.user_data.get('selected_country', 'US')
+        selected_state = context.user_data.get('selected_state', '')
+        payment_method = context.user_data.get('payment_method', 'balance')
+        
+        # حساب السعر الإجمالي
+        unit_price = calculate_proxy_price(proxy_type, selected_country, selected_state, quantity)
+        total_price = unit_price * quantity
+        
+        # إدخال الطلب في قاعدة البيانات
+        try:
+            db.execute_query(
+                """
+                INSERT INTO orders (
+                    order_id, user_id, proxy_type, quantity, country, state, 
+                    payment_method, total_price, status, order_date
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (order_id, user_id, proxy_type, quantity, selected_country, 
+                 selected_state, payment_method, total_price, 'pending', datetime.now().isoformat())
+            )
+            
+            logger.info(f"Order created successfully from callback: {order_id} for user {user_id}")
+            return order_id
+            
+        except Exception as db_error:
+            logger.error(f"Database error creating order from callback: {db_error}")
+            raise
+            
+    except Exception as e:
+        logger.error(f"Error creating order from callback: {e}")
+        raise
 
 async def create_order_directly_from_message(update: Update, context: ContextTypes.DEFAULT_TYPE, language: str) -> str:
     """إنشاء الطلب مباشرة من رسالة نصية بدون طرق الدفع وإثبات الدفع"""
@@ -4026,6 +4186,8 @@ async def create_order_directly(query, context: ContextTypes.DEFAULT_TYPE, langu
             
         except Exception as e:
             logger.error(f"Error creating order: {e}")
+            # إضافة معلومات debug أكثر
+            logger.error(f"Order data: proxy_type={proxy_type}, country={country}, state={state}, quantity={quantity}")
             await query.edit_message_text(
                 "❌ حدث خطأ في إنشاء الطلب. يرجى المحاولة مرة أخرى." if language == 'ar' else 
                 "❌ Error creating order. Please try again."
@@ -6028,6 +6190,10 @@ async def handle_callback_query(update: Update, context: ContextTypes.DEFAULT_TY
             await handle_back_to_amount(update, context)
         elif query.data == "back_to_main_from_recharge":
             await handle_back_to_main_from_recharge(update, context)
+        # معالجة أزرار أسعار السوكس الجديدة
+        elif query.data in ["set_socks_single", "set_socks_double", "set_socks_package5", "set_socks_package10", "back_to_prices_menu"]:
+            logger.info(f"Routing to SOCKS price handler: {query.data} for user {user_id}")
+            await handle_socks_price_callback(update, context)
         else:
             # معالجة الأزرار غير المعروفة أو المنتهية الصلاحية
             logger.warning(f"Unknown or expired callback action: {query.data} from user {user_id}")
@@ -8453,14 +8619,6 @@ async def handle_text_messages(update: Update, context: ContextTypes.DEFAULT_TYP
                 await manage_static_prices_menu(update, context)
             elif text == "💰 تعديل أسعار سوكس":
                 await set_socks_prices(update, context)
-            elif text == "💰 تحديد سعر الواحد":
-                await set_socks_single_price(update, context)
-            elif text == "💰 تحديد سعر ال2":
-                await set_socks_double_price(update, context)
-            elif text == "💰 تحديد سعر باكج 5":
-                await set_socks_package5_price(update, context)
-            elif text == "💰 تحديد سعر باكج 10":
-                await set_socks_package10_price(update, context)
             elif text == "🔙 رجوع" and context.user_data.get('last_admin_action') == 'socks_price_menu':
                 await manage_prices_menu(update, context)
                 context.user_data.pop('last_admin_action', None)
@@ -9440,20 +9598,28 @@ async def set_datacenter_prices(update: Update, context: ContextTypes.DEFAULT_TY
     return SET_PRICE_ISP
 
 async def set_socks_prices(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    """قائمة تحديد أسعار السوكس"""
+    """قائمة تحديد أسعار السوكس - Inline Keyboard"""
     keyboard = [
-        [KeyboardButton("💰 تحديد سعر الواحد")],
-        [KeyboardButton("💰 تحديد سعر ال2")],
-        [KeyboardButton("💰 تحديد سعر باكج 5")],
-        [KeyboardButton("💰 تحديد سعر باكج 10")],
-        [KeyboardButton("🔙 رجوع")]
+        [InlineKeyboardButton("💰 تحديد سعر الواحد 💲", callback_data="set_socks_single")],
+        [InlineKeyboardButton("💰 تحديد سعر ال2 💲", callback_data="set_socks_double")],
+        [InlineKeyboardButton("💰 تحديد سعر باكج 5 📦", callback_data="set_socks_package5")],
+        [InlineKeyboardButton("💰 تحديد سعر باكج 10 📦", callback_data="set_socks_package10")],
+        [InlineKeyboardButton("🔙 رجوع", callback_data="back_to_prices_menu")]
     ]
-    reply_markup = ReplyKeyboardMarkup(keyboard, resize_keyboard=True)
+    reply_markup = InlineKeyboardMarkup(keyboard)
     
-    await update.message.reply_text(
-        "💰 إدارة أسعار بروكسي السوكس\nاختر النوع المطلوب تعديل سعره:",
-        reply_markup=reply_markup
-    )
+    # التأكد من وجود message أو callback_query
+    if update.callback_query:
+        await update.callback_query.answer()
+        await update.callback_query.edit_message_text(
+            "💰 إدارة أسعار بروكسي السوكس\nاختر النوع المطلوب تعديل سعره:",
+            reply_markup=reply_markup
+        )
+    else:
+        await update.message.reply_text(
+            "💰 إدارة أسعار بروكسي السوكس\nاختر النوع المطلوب تعديل سعره:",
+            reply_markup=reply_markup
+        )
     
     # تحديد حالة لمعالجة زر الرجوع
     context.user_data['last_admin_action'] = 'socks_price_menu'
@@ -9462,11 +9628,21 @@ async def set_socks_single_price(update: Update, context: ContextTypes.DEFAULT_T
     """تحديد سعر البروكسي الواحد"""
     keyboard = [[InlineKeyboardButton("🔙 رجوع", callback_data="cancel_socks_prices")]]
     reply_markup = InlineKeyboardMarkup(keyboard)
-    await update.message.reply_text(
-        "💰 تعديل سعر البروكسي الواحد\n\nيرجى إرسال السعر الجديد (مثال: `0.5`):",
-        parse_mode='Markdown',
-        reply_markup=reply_markup
-    )
+    
+    # إصلاح مشكلة NoneType
+    if update.callback_query:
+        await update.callback_query.answer()
+        await update.callback_query.edit_message_text(
+            "💰 تعديل سعر البروكسي الواحد\n\nيرجى إرسال السعر الجديد (مثال: `0.5`):",
+            parse_mode='Markdown',
+            reply_markup=reply_markup
+        )
+    else:
+        await update.message.reply_text(
+            "💰 تعديل سعر البروكسي الواحد\n\nيرجى إرسال السعر الجديد (مثال: `0.5`):",
+            parse_mode='Markdown',
+            reply_markup=reply_markup
+        )
     context.user_data['socks_price_type'] = 'single'
     return SET_PRICE_SOCKS
 
@@ -9474,11 +9650,21 @@ async def set_socks_double_price(update: Update, context: ContextTypes.DEFAULT_T
     """تحديد سعر البروكسي ال2"""
     keyboard = [[InlineKeyboardButton("🔙 رجوع", callback_data="cancel_socks_prices")]]
     reply_markup = InlineKeyboardMarkup(keyboard)
-    await update.message.reply_text(
-        "💰 تعديل سعر البروكسي ال2\n\nيرجى إرسال السعر الجديد (مثال: `0.9`):",
-        parse_mode='Markdown',
-        reply_markup=reply_markup
-    )
+    
+    # إصلاح مشكلة NoneType
+    if update.callback_query:
+        await update.callback_query.answer()
+        await update.callback_query.edit_message_text(
+            "💰 تعديل سعر البروكسي ال2\n\nيرجى إرسال السعر الجديد (مثال: `0.9`):",
+            parse_mode='Markdown',
+            reply_markup=reply_markup
+        )
+    else:
+        await update.message.reply_text(
+            "💰 تعديل سعر البروكسي ال2\n\nيرجى إرسال السعر الجديد (مثال: `0.9`):",
+            parse_mode='Markdown',
+            reply_markup=reply_markup
+        )
     context.user_data['socks_price_type'] = 'double'
     return SET_PRICE_SOCKS
 
@@ -9486,11 +9672,21 @@ async def set_socks_package5_price(update: Update, context: ContextTypes.DEFAULT
     """تحديد سعر باكج 5 بروكسي"""
     keyboard = [[InlineKeyboardButton("🔙 رجوع", callback_data="cancel_socks_prices")]]
     reply_markup = InlineKeyboardMarkup(keyboard)
-    await update.message.reply_text(
-        "💰 تعديل سعر باكج 5 بروكسي\n\nيرجى إرسال السعر الجديد (مثال: `2.0`):",
-        parse_mode='Markdown',
-        reply_markup=reply_markup
-    )
+    
+    # إصلاح مشكلة NoneType
+    if update.callback_query:
+        await update.callback_query.answer()
+        await update.callback_query.edit_message_text(
+            "💰 تعديل سعر باكج 5 بروكسي\n\nيرجى إرسال السعر الجديد (مثال: `2.0`):",
+            parse_mode='Markdown',
+            reply_markup=reply_markup
+        )
+    else:
+        await update.message.reply_text(
+            "💰 تعديل سعر باكج 5 بروكسي\n\nيرجى إرسال السعر الجديد (مثال: `2.0`):",
+            parse_mode='Markdown',
+            reply_markup=reply_markup
+        )
     context.user_data['socks_price_type'] = 'package5'
     return SET_PRICE_SOCKS
 
@@ -9498,11 +9694,21 @@ async def set_socks_package10_price(update: Update, context: ContextTypes.DEFAUL
     """تحديد سعر باكج 10 بروكسي"""
     keyboard = [[InlineKeyboardButton("🔙 رجوع", callback_data="cancel_socks_prices")]]
     reply_markup = InlineKeyboardMarkup(keyboard)
-    await update.message.reply_text(
-        "💰 تعديل سعر باكج 10 بروكسي\n\nيرجى إرسال السعر الجديد (مثال: `3.5`):",
-        parse_mode='Markdown',
-        reply_markup=reply_markup
-    )
+    
+    # إصلاح مشكلة NoneType
+    if update.callback_query:
+        await update.callback_query.answer()
+        await update.callback_query.edit_message_text(
+            "💰 تعديل سعر باكج 10 بروكسي\n\nيرجى إرسال السعر الجديد (مثال: `3.5`):",
+            parse_mode='Markdown',
+            reply_markup=reply_markup
+        )
+    else:
+        await update.message.reply_text(
+            "💰 تعديل سعر باكج 10 بروكسي\n\nيرجى إرسال السعر الجديد (مثال: `3.5`):",
+            parse_mode='Markdown',
+            reply_markup=reply_markup
+        )
     context.user_data['socks_price_type'] = 'package10'
     return SET_PRICE_SOCKS
 
@@ -12613,6 +12819,7 @@ def setup_bot():
         
         print("🔧 إضافة معالجات الرسائل...")
         application.add_handler(CallbackQueryHandler(handle_callback_query))
+        # تم إزالة معالج callback المتداخل للسوكس لحل المشكلة
         application.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_text_messages))
         application.add_handler(MessageHandler(filters.PHOTO, handle_photo_messages))
         application.add_handler(MessageHandler(filters.Document.ALL, handle_document_messages))
@@ -12797,8 +13004,27 @@ async def handle_show_exchange_rate(update: Update, context: ContextTypes.DEFAUL
     await query.edit_message_text(exchange_msg, parse_mode='Markdown')
 
 
-
-
+# Callback handlers لأزرار السوكس الجديدة
+async def handle_socks_price_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+    """Callback handler لأزرار أسعار السوكس"""
+    query = update.callback_query
+    await query.answer()
+    
+    # تحديد العملية بناءً على callback_data
+    if query.data == "set_socks_single":
+        return await set_socks_single_price(update, context)
+    elif query.data == "set_socks_double":
+        return await set_socks_double_price(update, context)
+    elif query.data == "set_socks_package5":
+        return await set_socks_package5_price(update, context)
+    elif query.data == "set_socks_package10":
+        return await set_socks_package10_price(update, context)
+    elif query.data == "back_to_prices_menu":
+        # الرجوع إلى قائمة إدارة الأسعار
+        await manage_prices_menu(update, context)
+        return ConversationHandler.END
+    
+    return ConversationHandler.END
 
 
 def main():
